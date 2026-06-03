@@ -58,7 +58,10 @@ echo '{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVe
 
 ## 5. 注意事项
 
-- 🌍 地址查询建议使用英文名称（如"Beijing"而不是"北京"）
+- 🌍 - 🌍 支持中文与英文地址查询：
+  - 中文地址（如“北京”“北京市朝阳区”）会自动进行规范化/降级尝试（例如从区县降级到城市），并在必要时使用备用地理编码服务提升成功率
+  - 若仍失败，建议改用英文/拼音（如 "Beijing"、"Chaoyang, Beijing"）或使用更粗粒度地址（如“北京”）
+  - 可先使用工具 **geocode-address** 测试地址是否能解析到坐标
 - 🔄 服务完全免费，无需API密钥
 - 📡 需要网络连接访问Open-Meteo API
 - 🌤️ 支持全球天气查询
@@ -71,3 +74,13 @@ echo '{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVe
 2. 确认Node.js版本 >= 18.0.0
 3. 重新编译项目：`npm run build`
 4. 查看错误日志获取详细信息 
+
+## 7. 测试中文地址
+
+在 MCP 客户端中调用：
+
+- address: `北京市朝阳区`
+- address: `北京`
+- address: `上海市浦东新区`
+
+如果解析失败，请尝试英文/拼音：`Chaoyang, Beijing` / `Beijing`。
