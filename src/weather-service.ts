@@ -1,5 +1,6 @@
-import axios from 'axios';
+﻿import axios from 'axios';
 import { WeatherData, WeatherForecast, DailyForecast, WeatherError } from './types.js';
+import { LocationService } from './location-service.js';
 
 // Open-Meteo API响应类型
 interface OpenMeteoCurrentResponse {
@@ -132,6 +133,7 @@ interface GeocodingResponse {
 export class WeatherService {
   private readonly baseUrl = 'https://api.open-meteo.com/v1';
   private readonly geocodingUrl = 'https://geocoding-api.open-meteo.com/v1';
+  private readonly locationService = new LocationService();
 
   constructor() {
     // 使用Open-Meteo免费API，无需API密钥
@@ -251,28 +253,15 @@ export class WeatherService {
   }
 
   /**
-   * 地址解析
+   * 地址解析（统一交给 LocationService 做增强版地址解析）
    */
   private async geocodeAddress(address: string): Promise<{latitude: number, longitude: number, name: string}> {
     try {
-      const response = await axios.get<GeocodingResponse>(`${this.geocodingUrl}/search`, {
-        params: {
-          name: address,
-          count: 1,
-          language: 'zh,en',
-          format: 'json'
-        }
-      });
-
-      if (!response.data.results || response.data.results.length === 0) {
-        throw new WeatherError(`无法找到地址: ${address}`, 'ADDRESS_NOT_FOUND');
-      }
-
-      const result = response.data.results[0];
+      const location = await this.locationService.geocodeAddress(address);
       return {
-        latitude: result.latitude,
-        longitude: result.longitude,
-        name: `${result.name}, ${result.admin1 || ''}, ${result.country}`.replace(/, ,/g, ',').replace(/,$/, '')
+        latitude: location.latitude,
+        longitude: location.longitude,
+        name: location.address,
       };
     } catch (error) {
       if (error instanceof WeatherError) {
@@ -479,4 +468,4 @@ export class WeatherService {
     
     return advice.length > 0 ? advice.join('\n') : '天气条件良好，适合外出活动';
   }
-} 
+}
